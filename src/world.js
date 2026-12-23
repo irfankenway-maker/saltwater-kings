@@ -13,7 +13,7 @@ import { hyp, lerp, rgb } from './util.js';
 const COL = { road: 0x5f5863, walk: 0xe0d5b9, median: 0x76a546, lot: 0xc0af91, slab: 0xd6c8a6, court: 0xc9785a, plank: 0xb87445 }, KIND = { road: K.road, walk: K.slab, median: K.grass, lot: K.slab, slab: K.slab, court: K.court, plank: K.plank };
 const SHADE = { tree: 'treeS', treeB: 'treeS', flame: 'flameS', bush: 'bushS' };
 const FAR = { tree: 'treeS', treeB: 'treeS', flame: 'flameS' };
-const NOCAST = new Set(['tuft', 'tuft2', 'flowers', 'towel', 'mark', 'ground', 'wires', 'spark', 'glow', 'puff', 'marker']), NOID = new Set(['tuft', 'tuft2', 'towel']), CELL = 32, Q0 = [0, 0, 0, 1], W = [1, 1, 1];
+const NOCAST = new Set(['tuft', 'tuft2', 'flowers', 'towel', 'mark', 'skid', 'ground', 'wires', 'spark', 'glow', 'puff', 'marker']), NOID = new Set(['tuft', 'tuft2', 'towel']), CELL = 32, Q0 = [0, 0, 0, 1], W = [1, 1, 1];
 
 export function groundMesh(m) {
   const b = new B(), quad = (a, c, y, col, k) => { for (let i = 0; i + 1 < a.length; i++) b.face([[a[i][0], y, a[i][1]], [c[i][0], y, c[i][1]], [c[i + 1][0], y, c[i + 1][1]], [a[i + 1][0], y, a[i + 1][1]]], col, k); };
@@ -51,11 +51,11 @@ export class World {
     const s = 4, tw = GRID.w / s, th = GRID.h / s, d = new Uint8Array(tw * th); for (let j = 0; j < th; j++) for (let i = 0; i < tw; i++) d[j * tw + i] = Math.max(0, Math.min(255, Math.round((map.shore[(j * s + 2) * GRID.w + i * s + 2] / 32 + .5) * 255))); gfx.shore(d, tw, th, GRID.x0, GRID.z0, GRID.w * GRID.s, GRID.h * GRID.s);
   }
   shape(k) {
-    let g = this.geo.get(k); if (g) return g; const b = new B(); if (k.startsWith('car_')) g = buildCar(k.slice(4)); else if (k === 'door') g = buildDoor(); else if (k === 'wheel') g = buildWheel(0); else if (k === 'wheelW') g = buildWheel(1); else if (k === 'mark') { b.face([[-.5, 0, .5], [.5, 0, .5], [.5, 0, -.5], [-.5, 0, -.5]], 0xffffff, 64); g = b.build(); } else if (PARTS[k]) g = buildPart(k); else if (k.startsWith('L_')) { letter(b, k.slice(2)); g = b.build(); } else { (PROPS[k] ?? BUILDINGS[k])(b); g = b.build(); } this.geo.set(k, g); return g;
+    let g = this.geo.get(k); if (g) return g; const b = new B(); if (k.startsWith('car_')) g = buildCar(k.slice(4)); else if (k === 'door') g = buildDoor(); else if (k === 'wheel') g = buildWheel(0); else if (k === 'wheelW') g = buildWheel(1); else if (k === 'skid') { b.face([[-.23, 0, .5], [.23, 0, .5], [.23, 0, -.5], [-.23, 0, -.5]], 0xffffff, 64); g = b.build(); } else if (k === 'mark') { b.face([[-.5, 0, .5], [.5, 0, .5], [.5, 0, -.5], [-.5, 0, -.5]], 0xffffff, 64); g = b.build(); } else if (PARTS[k]) g = buildPart(k); else if (k.startsWith('L_')) { letter(b, k.slice(2)); g = b.build(); } else { (PROPS[k] ?? BUILDINGS[k])(b); g = b.build(); } this.geo.set(k, g); return g;
   }
   batch(set, k, still) { let b = set.get(k); if (!b) { b = new Batch(this.gfx, this.shape(k), still ? 32 : 24, { still, cast: !NOCAST.has(k) && !k.startsWith('L_'), shade: SHADE[k] && this.shape(SHADE[k]) }); set.set(k, b); } return b; }
   /** builds every shape at the start, so that nothing stutters later */
-  *warm() { for (const p of new Set(this.map.props.map((q) => q.type))) { this.batch(this.still, p, true); yield p; } for (const c in CARS) { this.batch(this.move, 'car_' + c); yield c; } for (const p in PARTS) this.batch(this.move, p); for (const k of ['wheel', 'wheelW', 'door', 'mark', 'spark', 'glow', 'puff', 'marker', 'signal', ...[...'SALTWERKING', 'crown'].map((c) => 'L_' + c)]) this.batch(this.move, k); }
+  *warm() { for (const p of new Set(this.map.props.map((q) => q.type))) { this.batch(this.still, p, true); yield p; } for (const c in CARS) { this.batch(this.move, 'car_' + c); yield c; } for (const p in PARTS) this.batch(this.move, p); for (const k of ['wheel', 'wheelW', 'door', 'mark', 'skid', 'spark', 'glow', 'puff', 'marker', 'signal', ...[...'SALTWERKING', 'crown'].map((c) => 'L_' + c)]) this.batch(this.move, k); }
   begin() { for (const b of this.move.values()) b.n = 0; }
   put(k, x, y, z, q, s, a, c, id, st) { (this.move.get(k) ?? this.batch(this.move, k)).put(x, y, z, q, s, a, c, id, st); }
   end() { for (const b of this.move.values()) b.done(); }
