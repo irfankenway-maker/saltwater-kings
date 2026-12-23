@@ -1,0 +1,4 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { makeMap, Z } from '../src/map.js'; import { Sim } from '../src/sim.js'; import { hyp } from '../src/util.js';
+const map = () => makeMap(), run = (s, sec, fn) => { for (let i = 0; i < sec * 60; i++) { fn?.(i); s.step(1 / 60); s.ev.length = 0; } };
+test('driving hard for two minutes never breaks anything', () => { const s = new Sim(map()); s.action(); run(s, 4); let a = 0; run(s, 120, (i) => { if (i % 50 === 0) a += (s.R() - .5) * 3; s.in.x = Math.sin(a); s.in.z = Math.cos(a); s.in.hand = i % 300 < 40 ? 1 : 0; if (s.me.st === 'dead') s.revive(); if (s.me.st === 'foot') s.action(); }); for (const k of s.cars) assert.ok(Number.isFinite(k.x + k.z + k.y + k.yaw), 'numbers stay numbers'); for (const p of s.peds) assert.ok(Number.isFinite(p.x + p.y + p.z)); });

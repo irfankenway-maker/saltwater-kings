@@ -3,7 +3,7 @@ import { BufferGeometry, BufferAttribute } from 'three';
 import { noise2, rgb } from './util.js';
 
 /** What a surface is made of. The drawing code in gfx.js gives each its own pattern and light. */
-export const K = { plain: 0, window: 1, lamp: 2, leaf: 3, neon: 5, tail: 6, head: 7, siding: 8, roof: 9, plank: 10, mesh: 11, glass: 12, water: 13, stripe: 15, grass: 16, sand: 17, road: 18, slab: 19, beacon: 21, flag: 22, brick: 24, metal: 25, trunk: 26, frond: 27, tuft: 28, redL: 29, blueL: 30, rev: 31, tile: 32, court: 33, pool: 34 };
+export const K = { plain: 0, window: 1, lamp: 2, leaf: 3, neon: 5, tail: 6, head: 7, siding: 8, roof: 9, plank: 10, mesh: 11, glass: 12, water: 13, stripe: 15, grass: 16, sand: 17, road: 18, slab: 19, beacon: 21, flag: 22, brick: 24, metal: 25, trunk: 26, frond: 27, tuft: 28, redL: 29, blueL: 30, rev: 31, tile: 32, court: 33, pool: 34, sigR: 35, sigY: 36, sigG: 37 };
 /** add one of these to a surface to colour it with the first or second colour given to each copy */
 export const P1 = 64, P2 = 128;
 

@@ -83,7 +83,7 @@ export function makeMap(seed = 7) {
       if (q === w && N.ends.length > 1) continue; const a = into(N, q), b = outof(N, w), din = [-q.d[0], -q.d[1]], side = din[0] * w.d[1] - din[1] * w.d[0], dot = din[0] * w.d[0] + din[1] * w.d[1], turn = q === w ? 'U' : dot > .72 ? 'S' : side > 0 ? 'R' : 'L';
       a.forEach((la, k) => {
         if (a.length === 2 && (turn === 'L' && k === 1 || turn === 'R' && k === 0) && N.ends.length > 2) return; const lb = b[b.length === 1 ? 0 : turn === 'L' || turn === 'U' && k === 0 ? 0 : turn === 'R' ? 1 : k] ?? b[0], p = la.path.at(la.path.len, {}), r = lb.path.at(0, {}), d = hyp(r.x - p.x, r.z - p.z);
-        const h = turn === 'U' ? 15 : d * (turn === 'S' ? .35 : .42), pts = bez3([p.x, p.z], [p.x + p.dx * h, p.z + p.dz * h], [r.x - r.dx * h, r.z - r.dz * h], [r.x, r.z], 14), t = add({ path: new Path(pts), turn, node: id, from: la.i, v: turn === 'S' ? 10 : 5.5, main: q.e.wide && turn !== 'L' }); la.next.push(t.i); t.next.push(lb.i); N.conns.push(t.i);
+        const h = turn === 'U' ? 15 : d * (turn === 'S' ? .35 : .42), pts = bez3([p.x, p.z], [p.x + p.dx * h, p.z + p.dz * h], [r.x - r.dx * h, r.z - r.dz * h], [r.x, r.z], 14), t = add({ path: new Path(pts), turn, node: id, from: la.i, v: turn === 'S' ? 10 : 6.4, main: q.e.wide && turn !== 'L' }); la.next.push(t.i); t.next.push(lb.i); N.conns.push(t.i);
       });
     }
     N.stop = N.ends.length > 2;
@@ -98,7 +98,7 @@ export function makeMap(seed = 7) {
   for (const id in nodes) {
     const N = nodes[id], endOf = (q, s) => [q.e.side[s * q.s], q.s > 0 ? 'a' : 'b'];
     for (const c of N.corners) { const w = way(c.mid, 'corner'); joint(w, 'a', ...endOf(c.i, 1)); joint(w, 'b', ...endOf(c.j, -1)); }
-    if (N.ends.length > 2) for (const q of N.ends) { const p = [1, -1].map((s) => [q.c[0] + q.d[0] * 1.9 + q.r[0] * s * (q.e.hw + 1), q.c[1] + q.d[1] * 1.9 + q.r[1] * s * (q.e.hw + 1)]), w = way([p[0], [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2], p[1]], 'zebra'); joint(w, 'a', ...endOf(q, 1)); joint(w, 'b', ...endOf(q, -1)); }
+    if (N.ends.length > 2) for (const q of N.ends) { const p = [1, -1].map((s) => [q.c[0] + q.d[0] * 1.9 + q.r[0] * s * (q.e.hw + 1), q.c[1] + q.d[1] * 1.9 + q.r[1] * s * (q.e.hw + 1)]), w = way([p[0], [(p[0][0] + p[1][0]) / 2, (p[0][1] + p[1][1]) / 2], p[1]], 'zebra', { node: id, wide: q.e.wide }); joint(w, 'a', ...endOf(q, 1)); joint(w, 'b', ...endOf(q, -1)); }
   }
 
   // ---- beach ----
@@ -133,7 +133,8 @@ export function makeMap(seed = 7) {
       let last = null; const side = e.name === 'HARBOR STREET' ? 1 : -1; for (let s = 3; s < e.path.len; s += Math.max(26, (e.path.len - 6) / Math.max(1, Math.round((e.path.len - 6) / 32)))) { const q = e.path.at(s), o = e.hw + WALK + .9, x = q.x - q.dz * o * side, z = q.z + q.dx * o * side, ry = Math.atan2(q.dx, q.dz); if (zoneAt(x, z) !== Z.grass) { last = null; continue; } const p = put('pole', x, z, ry); post(x, z, .25, { prop: p.i, loose: 0, h: 9 }); claim(x, z, ry, 1.4, 1.4); const now = { x, z, ry }; if (last) wires.push([last, now]); last = now; }
     }
   }
-  for (const id in nodes) if (nodes[id].stop) for (const q of nodes[id].ends) if (!q.e.wide) { const x = q.c[0] + q.d[0] * 4.2 - q.r[0] * (q.e.hw + .45), z = q.c[1] + q.d[1] * 4.2 - q.r[1] * (q.e.hw + .45); loose('stop', x, z, Math.atan2(q.d[0], q.d[1]), .15, 3); }
+  const signals = []; for (const id in nodes) if (nodes[id].stop && nodes[id].ends.some((q) => q.e.wide)) { const N = nodes[id]; N.lit = true; for (const q of N.ends) { const o = q.e.hw + .5, x = q.c[0] + q.d[0] * 4.4 - q.r[0] * o, z = q.c[1] + q.d[1] * 4.4 - q.r[1] * o; signals.push({ x, z, ry: Math.atan2(q.d[0], q.d[1]), node: id, wide: q.e.wide }); post(x, z, .2, { h: 7 }); } }
+  for (const id in nodes) if (nodes[id].stop && !nodes[id].lit) for (const q of nodes[id].ends) if (!q.e.wide) { const x = q.c[0] + q.d[0] * 4.2 - q.r[0] * (q.e.hw + .45), z = q.c[1] + q.d[1] * 4.2 - q.r[1] * (q.e.hw + .45); loose('stop', x, z, Math.atan2(q.d[0], q.d[1]), .15, 3); }
 
   // ---- plots along the streets ----
   const HOUSE = [0xf2dfa8, 0xf0b7a4, 0xa9d6cf, 0xb9c9ea, 0xf3efe2, 0xe9a08c, 0xc6dca0, 0xe8c9e0, 0x8fc4d8, 0xf5c97f], ROOF = [0x3f7d62, 0xa9542f, 0x7a5140, 0x5b5a70, 0xb4bfc6, 0xc06a3d, 0x4d7f8c], CARS = 12;
@@ -227,7 +228,7 @@ export function makeMap(seed = 7) {
   const G = 8, buckets = new Map(), key = (i, j) => i * 4096 + j; for (const s of solids) { s.id = buckets.size; const r = s.r; for (let i = Math.floor((s.x - r) / G); i <= Math.floor((s.x + r) / G); i++) for (let j = Math.floor((s.z - r) / G); j <= Math.floor((s.z + r) / G); j++) { const k = key(i + 512, j + 512); (buckets.get(k) ?? buckets.set(k, []).get(k)).push(s); } }
   let stamp = 0; const around = (x, z, r, out = []) => { out.length = 0; stamp++; for (let i = Math.floor((x - r) / G); i <= Math.floor((x + r) / G); i++) for (let j = Math.floor((z - r) / G); j <= Math.floor((z + r) / G); j++) { const L = buckets.get(key(i + 512, j + 512)); if (L) for (const s of L) if (s.stamp !== stamp && !s.gone) { s.stamp = stamp; out.push(s); } } return out; };
   const heightAt = (x, z, y = 9) => { for (const r of ramps) { const dx = x - r.x, dz = z - r.z, a = dx * Math.cos(r.ry) - dz * Math.sin(r.ry), b = dx * Math.sin(r.ry) + dz * Math.cos(r.ry); if (Math.abs(a) < r.w / 2 && Math.abs(b) < r.l / 2) { const h = (b / r.l + .5) * r.h; if (h < y + 1.1) return h + .05; } } const q = zoneAt(x, z); if (q === Z.walk) return KERB; if (q === Z.pier) return .05; if (q === Z.sea) { return SEA - 1; } if (q === Z.sand) return sandY(shoreAt(x, z)); return .02; };
-  return { seed, nodes, edges, tracks, ways, coast, beachIn, beachOut, beachRows, ground, marks, props, solids, parking, spots, lamps, wires, ramps, docks, home, zone, shore, zoneAt, shoreAt, heightAt, around, cell, R };
+  return { seed, nodes, edges, tracks, ways, coast, beachIn, beachOut, beachRows, ground, marks, props, solids, parking, spots, lamps, wires, ramps, docks, signals, home, zone, shore, zoneAt, shoreAt, heightAt, around, cell, R };
 }
 /** height of the sand, from the distance to the water's edge */
 export const sandY = (d) => (d >= 9 ? .02 : d < 0 ? SEA + d * .13 : lerp(SEA, .02, Math.sqrt(d / 9)));

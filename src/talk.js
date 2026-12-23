@@ -1,0 +1,12 @@
+// What people on the street say. The city is meant to be funny; the story, later, is not.
+export const SAY = {
+  calm: ["I moved here for the weather. It left.", "My boat has a boat.", "Do not feed the pelicans. Do not trust the pelicans.", "It's not a scam, it's a seminar.", "I'm on day three of a one-day cleanse.", "Rent went up while I was reading the ad.", "My gator is a support gator.", "He said he'd call. He sent an invoice.", "Best tacos on the island. Only tacos on the island.", "I'm between jobs. And houses.", "I sold my car to pay for parking.", "Somebody stole my flamingo. Again.", "Is that a siren or my podcast?", "Two words: beachfront. Swamp.", "I'm a lifestyle coach. Do you have a lifestyle?", "My ex got the jet ski.", "Hank is honest. It says so on the sign.", "I don't tan. I marinate."],
+  phone: ["No, YOU hang up.", "Mum, I am eating.", "Buy. No, sell. What did we buy?", "I'm five minutes away. I'm in bed.", "Tell him the boat sank. It's nearly true.", "Yes, a real pelican. In the kitchen."],
+  beach: ["Is the sun usually this loud?", "I'm not burnt, I'm glowing.", "Who brought a drone?", "Wake me when it's cheaper.", "That's not seaweed.", "My sandcastle has better plumbing."],
+  bump: ["Hey! Walking here!", "Mind the shirt!", "Excuse YOU.", "Personal space, pal!", "Rude!", "I just had this ironed!"],
+  scare: ["WHOA!", "That's not a road!", "Learn to drive!", "Sidewalk! SIDEWALK!", "I felt the wind on that one!", "I'm calling my lawyer! He's my cousin!"],
+  flee: ["Nope nope nope!", "Not again!", "Run!", "I knew I should've stayed in!", "Take him, not me!", "I have a yoga class!"],
+  jacked: ["My car! My sandwich!", "That's a lease!", "At least take the baby seat out!", "I just filled it up!", "Hey! It pulls to the left!", "Joke's on you, it's overdue!"],
+  fight: ["Oh, you want some?", "I did karate once!", "Wrong day, buddy!", "Hold my drink!"], hurt: ["Ow!", "My face!", "Why?!", "Not the nose!"], up: ["I'm fine. I'm FINE.", "I'll feel that tomorrow.", "Did anyone film that?", "My good knee!"],
+  horn: ["It's a STOP sign!", "Move it, grandpa!", "Any day now!", "I've got ice cream melting!", "Honk if you're blocking the road!"], crash: ["My bumper!", "You're paying for that!", "Exchange insurance? Anyone?", "That was my good side!"], swim: ["Is it deep?", "Shark! No, sorry. Bag."], cop: ["Move along.", "I'm watching you.", "Nothing to see. Mostly."],
+};

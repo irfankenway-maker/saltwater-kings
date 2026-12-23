@@ -48,6 +48,7 @@ void main(){
   else if(k==31.){ em=mod(floor(bits/4.),2.); }
   else if(k==30.){ em=mod(floor(bits/8.),2.); c=mix(c*.8,vec3(.45,.6,1.),em); }
   else if(k==29.){ em=mod(floor(bits/16.),2.); c=mix(c*.8,vec3(1.,.4,.36),em); }
+  else if(k>=35.&&k<=37.){ float on=mod(floor(bits/(k==35.?1.:k==36.?2.:4.)),2.); em=on*.95; c=on>.5?c:c*.32; }
   else if(k==21.){ em=mix(.2,1.,uNight)*(c.g>.6?1.:step(.5,fract(uTime*.7))); }
   else if(k==8.) c*=1.-.13*ln(uv.y,.36,.24);
   else if(k==9.){ float r=floor(uv.y/.46); c*=1.-.17*max(ln(uv.y,.46,.22),ln(uv.x+mod(r,2.)*.45,.9,.09)); c*=.96+.08*h21(vec2(floor((uv.x+mod(r,2.)*.45)/.9),r)); }

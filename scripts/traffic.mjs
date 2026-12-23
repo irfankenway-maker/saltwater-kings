@@ -1,0 +1,6 @@
+// Watches the traffic for a while and reports who stands still and who gets hit
+import { makeMap } from '../src/map.js'; import { Sim } from '../src/sim.js';
+const s = new Sim(makeMap(), { seed: +(process.argv[2] ?? 11) }), T = s.map.tracks, stand = new Map(), why = {}; let n = 0, st = 0;
+for (let i = 0; i < 60 * 90; i++) { s.step(1 / 60); for (const e of s.ev) if (e.e === 'ouch') { const k = s.cars.map((c) => [Math.hypot(c.x - e.x, c.z - e.z), c]).sort((a, b) => a[0] - b[0])[0][1], t = k.ai && T[k.ai.t]; console.log('hit', (i / 60).toFixed(1), 'v', e.v.toFixed(1), e.p.st, e.p.was, 'way', s.map.ways[e.p.way]?.kind, 'car', k.vf?.toFixed(1), t?.turn, t?.e?.name, 'at', e.x.toFixed(0), e.z.toFixed(0), 'mood', k.ai?.mood); } s.ev.length = 0; for (const p of s.peds) if (p.st !== 'fly') p.was = p.st;
+  if (i % 30) continue; for (const k of s.cars) if (k.ai) { n++; if (Math.abs(k.vf) < .5) { st++; const c = (stand.get(k) ?? 0) + .5; stand.set(k, c); if (c === 12) { const t = T[k.ai.t]; const key = `${t.turn || 'lane'} ${t.e?.name ?? t.node} to ${t.to ?? ''} left ${(t.path.len - k.ai.s).toFixed(0)}`; why[key] = (why[key] ?? 0) + 1; } } else stand.set(k, 0); } }
+console.log('standing', (st / n * 100).toFixed(1) + '%', 'long waits', why);

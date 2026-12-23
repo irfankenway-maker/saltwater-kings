@@ -1,0 +1,4 @@
+import test from 'node:test'; import assert from 'node:assert/strict';
+import { makeMap, Z } from '../src/map.js'; import { Sim } from '../src/sim.js'; import { hyp } from '../src/util.js';
+const map = () => makeMap(), run = (s, sec, fn) => { for (let i = 0; i < sec * 60; i++) { fn?.(i); s.step(1 / 60); s.ev.length = 0; } };
+test('traffic keeps moving and stays on the road for three minutes', () => { const s = new Sim(map()); let off = 0, n = 0, slow = 0; run(s, 180, (i) => { if (i % 60) return; for (const k of s.cars) if (k.ai) { n++; const z = s.map.zoneAt(k.x, k.z); if (z !== Z.road) off++; if (Math.abs(k.vf) < .5) slow++; } }); console.log(`# off the road ${(off / n * 100).toFixed(1)}%, standing ${(slow / n * 100).toFixed(1)}%, wrecks ${s.cars.filter((k) => k.burnt).length}, hit people ${s.count.hit}, props ${s.count.props}`); assert.ok(off / n < .02); assert.ok(slow / n < .4); assert.ok(s.count.hit <= 2); });
