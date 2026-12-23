@@ -1,0 +1,20 @@
+{
+  "name": "saltwater-kings",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5173",
+    "build": "vite build",
+    "preview": "vite preview --port 4173",
+    "test": "node --test tests/"
+  },
+  "dependencies": {
+    "@fontsource/jersey-10": "^5.2.0",
+    "@fontsource/jersey-20": "^5.2.0",
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.5"
+  }
+}
