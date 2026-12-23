@@ -1,7 +1,7 @@
 // Turns the island plan into things to draw: the ground, the wires, and all props sorted into squares so that only
 // what is near the view is drawn.
 import { ShapeUtils, Vector2 } from 'three';
-import { B, K } from './geo.js';
+import { B, K, P1, P2 } from './geo.js';
 import { Batch } from './gfx.js';
 import { BUILDINGS } from './buildings.js';
 import { CARS, buildCar, buildDoor, buildWheel } from './cars.js';
@@ -36,6 +36,12 @@ export function groundMesh(m) {
 }
 function wireMesh(m) { const b = new B(); for (const [p, q] of m.wires) for (const [x, y] of [[-1.1, 8.2], [.45, 8.2], [1.1, 8.2], [.7, 7.2]]) { const e = (o) => [o.x + Math.cos(o.ry) * x, o.z - Math.sin(o.ry) * x], a = e(p), c = e(q); let last = null; for (let i = 0; i <= 8; i++) { const t = i / 8, v = [lerp(a[0], c[0], t), y - Math.sin(t * Math.PI) * .9, lerp(a[1], c[1], t)]; if (last) b.bar(last, v, .04, 0x2a2433, 3); last = v; } } return b.build(); }
 
+/** one letter of the title, standing up: a lit front and a deep dark back */
+function letter(b, ch) {
+  const D = 1.7; if (ch === 'crown') { for (const [z, d, g, k] of [[-D / 2, D, .42, K.plain + P2], [.12, .5, 0, K.neon + P1]]) { b.box(0, -g, z, 11 + g * 2, 2 + g * 2, d, 0xffffff, { kind: k }); for (const [x, h] of [[-4.5, 4], [0, 5], [4.5, 4]]) { b.box(x, 2 - g, z, 2 + g * 2, h - 2 + g * 2, d, 0xffffff, { kind: k }); } for (const x of [-2.5, 2.5]) b.box(x, 2 - g, z, 2 + g * 2, 1 + g * 2, d, 0xffffff, { kind: k }); } return; }
+  for (const [ox, oy] of [[-.4, 0], [.4, 0], [0, .4], [0, -.4]]) b.text(ch, ox, oy, -D / 2, 1, 0xffffff, K.plain + P2, D); b.text(ch, 0, 0, .1, 1, 0xffffff, K.neon + P1, .5);
+}
+
 export class World {
   constructor(gfx, map) {
     this.gfx = gfx; this.map = map; this.geo = new Map(); this.still = new Map(); this.move = new Map(); this.cells = new Map(); this.sig = '';
@@ -45,11 +51,11 @@ export class World {
     const s = 4, tw = GRID.w / s, th = GRID.h / s, d = new Uint8Array(tw * th); for (let j = 0; j < th; j++) for (let i = 0; i < tw; i++) d[j * tw + i] = Math.max(0, Math.min(255, Math.round((map.shore[(j * s + 2) * GRID.w + i * s + 2] / 32 + .5) * 255))); gfx.shore(d, tw, th, GRID.x0, GRID.z0, GRID.w * GRID.s, GRID.h * GRID.s);
   }
   shape(k) {
-    let g = this.geo.get(k); if (g) return g; const b = new B(); if (k.startsWith('car_')) g = buildCar(k.slice(4)); else if (k === 'door') g = buildDoor(); else if (k === 'wheel') g = buildWheel(0); else if (k === 'wheelW') g = buildWheel(1); else if (k === 'mark') { b.face([[-.5, 0, .5], [.5, 0, .5], [.5, 0, -.5], [-.5, 0, -.5]], 0xffffff, 64); g = b.build(); } else if (PARTS[k]) g = buildPart(k); else { (PROPS[k] ?? BUILDINGS[k])(b); g = b.build(); } this.geo.set(k, g); return g;
+    let g = this.geo.get(k); if (g) return g; const b = new B(); if (k.startsWith('car_')) g = buildCar(k.slice(4)); else if (k === 'door') g = buildDoor(); else if (k === 'wheel') g = buildWheel(0); else if (k === 'wheelW') g = buildWheel(1); else if (k === 'mark') { b.face([[-.5, 0, .5], [.5, 0, .5], [.5, 0, -.5], [-.5, 0, -.5]], 0xffffff, 64); g = b.build(); } else if (PARTS[k]) g = buildPart(k); else if (k.startsWith('L_')) { letter(b, k.slice(2)); g = b.build(); } else { (PROPS[k] ?? BUILDINGS[k])(b); g = b.build(); } this.geo.set(k, g); return g;
   }
-  batch(set, k, still) { let b = set.get(k); if (!b) { b = new Batch(this.gfx, this.shape(k), still ? 32 : 24, { still, cast: !NOCAST.has(k), shade: SHADE[k] && this.shape(SHADE[k]) }); set.set(k, b); } return b; }
+  batch(set, k, still) { let b = set.get(k); if (!b) { b = new Batch(this.gfx, this.shape(k), still ? 32 : 24, { still, cast: !NOCAST.has(k) && !k.startsWith('L_'), shade: SHADE[k] && this.shape(SHADE[k]) }); set.set(k, b); } return b; }
   /** builds every shape at the start, so that nothing stutters later */
-  *warm() { for (const p of new Set(this.map.props.map((q) => q.type))) { this.batch(this.still, p, true); yield p; } for (const c in CARS) { this.batch(this.move, 'car_' + c); yield c; } for (const p in PARTS) this.batch(this.move, p); for (const k of ['wheel', 'wheelW', 'door', 'mark', 'spark', 'glow', 'puff', 'marker']) this.batch(this.move, k); }
+  *warm() { for (const p of new Set(this.map.props.map((q) => q.type))) { this.batch(this.still, p, true); yield p; } for (const c in CARS) { this.batch(this.move, 'car_' + c); yield c; } for (const p in PARTS) this.batch(this.move, p); for (const k of ['wheel', 'wheelW', 'door', 'mark', 'spark', 'glow', 'puff', 'marker', 'signal', ...[...'SALTWERKING', 'crown'].map((c) => 'L_' + c)]) this.batch(this.move, k); }
   begin() { for (const b of this.move.values()) b.n = 0; }
   put(k, x, y, z, q, s, a, c, id, st) { (this.move.get(k) ?? this.batch(this.move, k)).put(x, y, z, q, s, a, c, id, st); }
   end() { for (const b of this.move.values()) b.done(); }

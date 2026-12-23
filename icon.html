@@ -1,0 +1,6 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden}canvas{width:100vw;height:100vh;display:block;image-rendering:pixelated}</style><canvas id="c"></canvas>
+<script type="module">
+import { Gfx } from './src/gfx.js'; import { makeMap } from './src/map.js'; import { World } from './src/world.js'; import { eul } from './src/people.js'; import { rgb } from './src/util.js';
+const m = new URLSearchParams(location.search).get('m'), map = makeMap(), g = new Gfx(document.getElementById('c')), w = new World(g, map); g.size(innerWidth, innerHeight, 128); g.tod(18.75); g.U.uFade.value = 0; g.free(176, 13, 236, 84, 14.5, 202, m ? 58 : 46, 900); g.Uc.uFog.value.set(90, .0024, .85, 0); w.begin();
+const e = g.cam.matrixWorld.elements, F = [-e[8], -e[9], -e[10]], U = [e[4], e[5], e[6]], R = [e[0], e[1], e[2]], q = [0, 0, 0, 1]; eul(q, Math.asin(F[1]), Math.atan2(-F[0], -F[2]) + .22, 0); const put = (k, x, y, s, c) => w.put(k, g.cam.position.x + F[0] * 34 + R[0] * x + U[0] * y, g.cam.position.y + F[1] * 34 + R[1] * x + U[1] * y, g.cam.position.z + F[2] * 34 + R[2] * x + U[2] * y, q, s, rgb(c), rgb(0x4a1f4a), 200, 0); put('L_crown', 0, 6.4, 1.15, 0xffc84a); put('L_S', -4.5, -7.6, 1.42, 0xfff0c8); put('L_K', 4.5, -7.6, 1.42, 0xff5d5a); w.end(); w.cull(g.ground(420).concat([176, 236]), 60); g.render(3, 110); document.title = 'ready';
+</script>

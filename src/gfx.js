@@ -42,7 +42,7 @@ void main(){
   else if(k==27.){ float g=ln(uv.y+uv.x*.6,.34,.42); c*=mix(1.,.8,g); fl=1.; n=normalize(n+vec3(0,1.4,0)); }
   else if(k==28.){ fl=1.; n=vec3(0,1,0); }
   else if(k==26.){ c*=1.-.16*ln(w.y+vn(w.xz*4.)*.2,.42,.25); }
-  else if(k==5.){ float f=step(.04,h21(vec2(floor(uTime*9.),floor(vO.x)))); em=mix(.12,.9*f,uNight); }
+  else if(k==5.){ float f=1.-step(h21(vec2(floor(uTime*.7),floor(vB.x*97.)+floor(vO.x))),.04)*step(h21(vec2(floor(uTime*13.),3.)),.5); em=mix(.12,.9*f,uNight); }
   else if(k==6.){ float b=mod(bits,2.),h=mod(floor(bits/2.),2.); em=max(b*1.,h*.55); c=mix(c,vec3(1.,.16,.14),em); }
   else if(k==7.){ float h=mod(floor(bits/2.),2.); em=h; c=mix(c,vec3(1.,.97,.84),h); }
   else if(k==31.){ em=mod(floor(bits/4.),2.); }
@@ -89,7 +89,7 @@ void main(){
   vec4 C=texelFetch(tC,P,0),N=texelFetch(tN,P,0); vec3 n=deo(N.xy); float id=floor(N.z*255.+.5),fl=floor(N.w*4.),em=C.a;
   float nl=dot(n,uSunDir),sh=1.; vec4 s4=uSVP*vec4(w+n*.09+uSunDir*.05,1.); vec3 sp=s4.xyz*.5+.5; if(all(greaterThan(sp.xy,vec2(.002)))&&all(lessThan(sp.xy,vec2(.998)))) sh=step(sp.z-uSTexel,texture(tS,sp.xy).r);
   float lit=(nl>.5?1.:nl>.06?.84:0.); if(fl==1.) lit=1.; lit*=sh; vec3 amb=uShade*(n.y>.6?1.06:n.y<-.2?.8:.94+.06*n.x);
-  vec3 L=texelFetch(tL,P,0).rgb*2.; vec3 c=C.rgb*(mix(amb,uSun,lit)+L*(1.05-.35*lit)); 
+  vec3 L=texelFetch(tL,P,0).rgb*2.; vec3 c=C.rgb*(mix(amb,uSun,lit)+L*(1.05-.35*lit))+L*L*.05*(1.-lit*.6)+uShade*vec3(.05,.035,.075)*(1.-lit);
   // outlines: a pixel is inked when its neighbour belongs to something else further away
   float ink=0.,hi=0.; ivec2 D[4]=ivec2[4](ivec2(1,0),ivec2(-1,0),ivec2(0,1),ivec2(0,-1)); if(uLine>0.) for(int i=0;i<4;i++){ ivec2 q=clamp(P+D[i],ivec2(0),M); vec4 m=texelFetch(tN,q,0); float j=floor(m.z*255.+.5); float e=texelFetch(tD,q,0).r; if(j!=id&&id>1.){ if(j<1.5||d<e) ink=1.; } else if(j==id&&id>1.&&fl!=1.){ vec3 a=deo(m.xy); if(i==3&&n.y>.5&&a.y<.4) hi=1.; if(i==2&&n.y<.4&&a.y>.5) hi=max(hi,.0); } }
   if(id==1.||fl==2.){ // glints on the water, brightest under the sun
